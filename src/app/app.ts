@@ -1,12 +1,60 @@
-import { Component, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Component } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { TodoItem } from './todo-item/todo-item'; // Importación del componente hijo
+
+interface Todo {
+  id: number;
+  text: string;
+  completed: boolean;
+}
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
+  standalone: true,
+  imports: [CommonModule, FormsModule, TodoItem], // Se añade el hijo aquí
   templateUrl: './app.html',
-  styleUrl: './app.css'
+  styleUrls: ['./app.css']
 })
-export class App {
-  protected readonly title = signal('prueba-angular');
+export class AppComponent {
+  title = 'TODO List Angular';
+  todos: Todo[] = [];
+  nextId = 1;
+  newTodoText = '';
+  currentFilter = 'all';
+
+  addTodo() {
+    if (this.newTodoText.trim() === '') return;
+    this.todos.push({
+      id: this.nextId,
+      text: this.newTodoText.trim(),
+      completed: false
+    });
+    this.nextId++;
+    this.newTodoText = '';
+  }
+
+  deleteTodo(id: number) {
+    this.todos = this.todos.filter(t => t.id !== id);
+  }
+
+  toggleTodo(id: number) {
+    const todo = this.todos.find(t => t.id === id);
+    if (todo) todo.completed = !todo.completed;
+  }
+
+  clearCompleted() {
+    this.todos = this.todos.filter(t => !t.completed);
+  }
+
+  getFilteredTodos(): Todo[] {
+    if (this.currentFilter === 'active') return this.todos.filter(t => !t.completed);
+    if (this.currentFilter === 'completed') return this.todos.filter(t => t.completed);
+    return this.todos;
+  }
+
+  getActiveCount(): number {
+    return this.todos.filter(t => !t.completed).length;
+  }
 }
+
